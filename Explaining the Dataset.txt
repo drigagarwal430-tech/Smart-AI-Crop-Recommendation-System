@@ -1,0 +1,26 @@
+Explaining the Dataset - "Our project uses a publicly available Crop Recommendation Dataset containing 2,200 records and eight columns. Seven columns are input parameters representing soil nutrients and weather conditions, while the eighth column contains the crop label. The dataset includes 22 crop categories, each having 100 records. Initial analysis showed no missing values or duplicate records, so the dataset is suitable for proceeding to the preprocessing and model-training stages."
+
+Dataset division
+Complete dataset
+2,200 records
+
+Training – 80%
+
+Testing – 20%
+
+1,760
+Training records
+
+440
+Testing records
+
+Outputs while Model Training - Your output will contain several important metrics.
+Metric	Meaning
+Accuracy	Percentage of correct predictions
+Precision	How many predicted crop labels were correct
+Recall	How many actual crop records were identified correctly
+F1-score	Balance between precision and recall
+Confusion Matrix	Shows correct and incorrect predictions
+
+
+
