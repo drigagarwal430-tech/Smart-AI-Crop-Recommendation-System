@@ -1,0 +1,6 @@
+$mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
+& $mysql -u root -p smart_crop_db
+
+
+
+source E:/Smart_AI_Crop_Recommendation_System_Project/Smart_Crop_Recommendation_New/database/reset_data.sql;

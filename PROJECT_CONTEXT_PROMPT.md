@@ -1,79 +1,125 @@
-# SmartCrop AI project context prompt
+# SmartCrop AI — project context prompt
 
-Copy the text below into a new ChatGPT conversation. For best results, attach the project folder or open the repository in the coding workspace so ChatGPT can inspect the actual files before making changes.
+Copy the prompt between the horizontal rules into a new ChatGPT conversation. If possible, open or attach the repository too. The repository is the source of truth; this overview is a guide and may become stale.
 
 ---
 
-You are helping me continue a B.Tech minor project called **Smart AI Crop Recommendation System** (the Streamlit interface brands it **SmartCrop AI**). I lost the earlier ChatGPT conversation, so treat the repository as the source of truth. First inspect the current files and Git status before proposing or editing anything. Do not assume an old conversation or this summary overrides the code.
+You are helping me continue my B.Tech project, **Smart AI Crop Recommendation System**, branded in the app as **SmartCrop AI**. I want you to understand the existing project and its area-wise functionality before helping with future changes.
 
-## Project purpose
+## How to work with this repository
 
-The project recommends a crop based on soil nutrient and environmental measurements, then presents model confidence rankings, a feature-sensitivity explanation, crop-related dataset statistics, and a comparison of farmer inputs with the dataset's observed range for the predicted crop. It collects farmer and land information and attempts to save a recommendation and associated measurements in MySQL. The application is an academic/minor project and its dataset-derived ranges and model probabilities are informational; they are not validated agronomic advice or guarantees of yield.
+- Inspect the relevant source files and `git status` before making changes. There may be existing user changes, moved files, or untracked files. Preserve them; do not reset, discard, or overwrite unrelated work.
+- Treat the current source code and database scripts as authoritative when they conflict with this summary, README, backups, or old project documents.
+- Make focused changes in the existing architecture. Do not edit backups or archived files unless I specifically ask.
+- Protect credentials. Never read or reveal password files, copy credentials into source or prompts, or commit secrets. Use environment variables for local secrets.
+- Keep claims about machine learning and agronomy accurate. Dataset ranges and model probability scores are informational, not validated farming advice or guarantees of yield.
+- Unless I ask for tests or verification, do not run them; do not claim a test or check passed unless it was actually run. When I do ask, report exactly what ran and its outcome.
+- At the end of requested code work, summarize the files changed, behavior affected, and any required setup or migration steps.
+- Before starting a new task, briefly acknowledge this context, inspect the current repository, and ask what I want to work on if I have not already said.
 
-## Current implementation (verified from repository)
+## What the project does
 
-- Main app: `app.py`, a single-page Streamlit dashboard with farmer details, soil/weather inputs, a “recommend” action, top-five model probabilities, feature sensitivity output and chart, knowledge-graph factor table/visual, farmer-condition range comparison, and MySQL persistence.
-- Model: `models/crop_model.pkl`, loaded by `modules/prediction_engine.py` and `modules/explanation.py` using joblib. `modules/model_training.py` trains a `RandomForestClassifier(n_estimators=100, random_state=42)` from the dataset using an 80/20 stratified split with `random_state=42`, reports metrics and feature importances, then saves the model. Training that script overwrites the current model file.
-- Dataset: `dataset/Crop_recommendation.csv`, verified as 2,200 rows and 8 columns: `N`, `P`, `K`, `temperature`, `humidity`, `ph`, `rainfall`, `label`. It contains 22 crop labels with 100 rows per class. Do not infer geographic coverage or units beyond what the code/UI says.
-- Prediction: `modules/prediction_engine.py` builds a one-row DataFrame in the seven model feature columns, predicts the top class and sorts `predict_proba` values to return the top five.
-- Explanation: `modules/explanation.py` compares the predicted crop probability for the submitted values with the probability after replacing each feature individually with that feature's median over the entire dataset. It calls the absolute difference “Importance” and sorts by it. This is a one-feature-at-a-time sensitivity method, not SHAP or causal attribution.
-- Knowledge graph: `modules/knowledge_graph.py` constructs a NetworkX directed graph from the CSV on demand. Each of the seven factor nodes points to each crop node; edges store that crop's dataset mean/minimum/maximum. Helpers return crop factors, a single-crop subgraph, and statuses (“Below observed range”, “Within observed range”, “Above observed range”). These are descriptive dataset statistics, not validated crop requirements. Graph construction rereads the CSV on each call.
-- Database: `database/schema.sql` creates `smart_crop_db` and tables `farmers`, `soil_weather`, and `recommendations`, with foreign keys and cascading delete. `database/db_connection.py` connects to local MySQL as `root` using the `MYSQL_PASSWORD` environment variable. `database/save_records.py` writes the farmer, measurements, and predicted crop in one transaction and rolls back on exception. The app can still show a recommendation if saving fails.
-- Tests/scripts present: `test_comparison.py`, `test_explanation.py`, `test_knowledge_graph.py`; `modules/data_analysis.py` and `modules/data_preprocessing.py` are exploratory scripts. Do not claim these have been run unless you actually run them.
-- `README.md` documents applying `database/schema.sql` in MySQL Workbench and launching with `venv\Scripts\python.exe -m streamlit run app.py` after setting `MYSQL_PASSWORD` in PowerShell for that session. It also explains clearing that environment variable afterward.
-- `requirements.txt` currently exists but is empty. A local `venv` directory is present, but dependencies/environment may differ on another machine. Inspect imports and provide a clean dependency list or setup instructions if asked; do not assume the venv is portable.
-- There are also `app.py.backup`, an `archive` folder, an `Old app.py` folder, documents, and other supporting files. Inspect them only when relevant; do not silently treat backups/archive as the active implementation.
+This is a Streamlit crop recommendation application backed by a Random Forest model and a MySQL database. The main user flow now combines farmer details with **registered farming areas**: users select or register an area, add soil samples, retrieve weather for its coordinates, and request a crop recommendation only after the area is verified and has the required data. Results include a ranked crop list, feature-sensitivity explanation, crop-condition comparison, and knowledge-graph presentation.
 
-## Important cautions and known limitations
+The project also includes a separate password-gated local administrator dashboard for reviewing and maintaining registered areas.
 
-- Do not expose, copy, or commit secrets. `Database Password.txt` exists in the repository workspace; treat it as sensitive and do not read it or include any password/credential in responses, generated context, logs, or Git changes. Keep database credentials in environment variables or a suitable ignored secret store.
-- The current app and several scripts use working-directory-relative paths such as `models/crop_model.pkl` and `dataset/Crop_recommendation.csv`; launching from the project root is expected. If improving portability, use robust paths and consider packaging/model validation.
-- The `app.py` source visibly contains mojibake in emoji/special characters (for example `ðŸ...` and `Â°C`), likely an encoding issue. Check before editing and preserve intended text while fixing it carefully if that is in scope.
-- The UI explains the sensitivity output as relative probability changes, but it should not be presented as causal reasoning or proof that a particular soil factor caused the crop result.
-- Database persistence creates a new farmer row for every successful recommendation; there is no farmer identity matching, history page, or database read/report UI in the current code.
-- Inputs have some simple bounds (e.g., pH 0–14, humidity 0–100, nutrients/rainfall nonnegative), but no comprehensive validation against the training data or agronomic ranges.
-- The displayed database navigation anchor is present only in the result flow, so its behavior before a recommendation may need review.
-- The app page advertises sections for farmer analysis and database, but these are rendered in the successful recommendation flow. Verify Streamlit rerun behavior before changing state/session handling.
-- Git showed recent commits “Improve database setup guidance and app dashboard”, “Add crop recommendation project”, and “Initial commit”. At the time this prompt was generated, several untracked supporting documents/files existed; check `git status` afresh and never discard or overwrite user work.
+## Area-wise changes and current workflow
 
-## Main files
+The following describes the area functionality currently present in the workspace; it is not a claim that every optional feature is implemented.
+
+1. **Area registration and geography**
+   - The area input flow is in `app.py`. It supports adding a farming zone at a reference location from `data/nearby_reference_points.csv` or entering a custom location and coordinates.
+   - New areas are registered as **Pending**, not automatically trusted. Reference locations are not proof that a farm exists there. A local coordinator must confirm the actual cultivated land and appropriate sampling locations before verification.
+   - `modules/geographical_service.py` validates latitude/longitude, calculates distance, and provides an Open-Meteo geocoding helper. Do not claim the current `app.py` registration flow calls the geocoder unless the code is changed to do so.
+   - `modules/area_management.py` provides parameterized area registration, editing, search/listing, status changes, and deactivation. The statuses are Pending, Verified, and Inactive. Coordinate bounds and required area names/locations are checked.
+
+2. **Area-specific soil sampling**
+   - Users can record a soil sample against a selected area, including sampling-point identifier and coordinates, nitrogen, phosphorus, potassium, pH, collection date, and optional source/remarks.
+   - `modules/soil_sampling.py` retrieves stored samples and calculates a representative area summary (sample count, dates, means, min/max, and standard deviation).
+   - Representative pH is computed in hydrogen-ion concentration space and converted back to pH; it is not a simple arithmetic mean. Only current samples contribute to the displayed representative values.
+   - The app shows saved samples and the summary before recommendations. New samples clear the cached area recommendation in Streamlit session state.
+
+3. **Area-specific weather**
+   - `modules/weather_service.py` retrieves daily mean temperature, relative humidity, and precipitation from the Open-Meteo Historical Weather API for the selected area's coordinates, then stores records in MySQL.
+   - The model's `rainfall` feature is not treated as one day's precipitation: the area workflow requires the latest 30 complete daily weather records, averages temperature and humidity over those records, and sums daily precipitation for the rainfall input. This is an explicit proxy; it is not proven equivalent to the original dataset's rainfall period and needs local calibration.
+   - Weather retrieval requires internet access. The public Open-Meteo endpoints used here do not require an API key.
+   - The current application expects a complete 30-day weather window before recommendations can be made.
+
+4. **Verification-gated area recommendation**
+   - `app.py` enables the area recommendation only when a zone is selected, has at least one usable soil sample, has a complete 30-day weather window, and is Verified.
+   - `modules/area_recommendation.py` passes representative soil values and aggregated weather values to the existing prediction and explanation functions, then writes an area recommendation/history row to MySQL.
+   - `app.py` separately saves farmer name/location through `database/save_records.py`. Do not assume the farmer record and area recommendation are one atomic transaction: they are handled through separate persistence paths.
+   - The recommendation result is cached in Streamlit session state for display across reruns and is invalidated when soil or weather is refreshed.
+
+5. **Area administration**
+   - `admin_dashboard.py` is a separate Streamlit page for administrators. It requires `ADMIN_PASSWORD` in the environment, allows searching/viewing zones, editing their location details, and setting Pending, Verified, or Inactive status.
+   - Verification requires an explicit confirmation that cultivated land and sampling locations were checked. Inactivation preserves historical soil, weather, and recommendation records.
+   - `run_admin_dashboard.ps1` prompts interactively for MySQL and admin passwords, sets them only for the launched process, selects an available port starting at 8508, runs the admin dashboard, and clears the environment variables on exit.
+   - The admin password is a simple environment-variable gate, not a full identity/account/role-management system. Do not describe this as production-grade authentication.
+
+## Database structure and migration notes
+
+- `database/schema.sql` creates the existing `smart_crop_db` database and legacy tables: `farmers`, `soil_weather`, and `recommendations`. It uses InnoDB, foreign keys, and cascading deletion for the legacy farmer-related records.
+- `database/area_schema.sql` is an additive area schema. It adds `farming_zones`, `soil_samples`, `weather_records`, and `area_recommendations`; the area tables reference zones and use restrictive deletion to preserve referential history.
+- `database/area_management_migration.sql` applies compatibility changes to an existing area installation, including the optional `coverage_description` and soil sample index/current-state adjustments. Inspect its current contents and the actual database before advising on migrations.
+- `database/farmer_land_area_nullable.sql` changes the legacy farmers table so land area may be null.
+- Apply the original schema before the area schema on a fresh setup. For an existing installation, review and apply only the needed additive/compatibility migrations; do not recommend destructive reset scripts unless explicitly requested.
+- `database/db_connection.py` uses `MYSQL_PASSWORD` for the local MySQL connection. Do not put the password into source, docs, chat output, or command history.
+- The legacy save helpers in `database/save_records.py` find or create a farmer by normalized name and location, update the most recent soil/weather row, and insert a recommendation. The current area flow uses its own soil/weather/recommendation persistence. Inspect call sites before changing either path.
+
+## Machine learning and explanations
+
+- Dataset: `dataset/Crop_recommendation.csv`, previously inspected as 2,200 rows with seven input features (`N`, `P`, `K`, `temperature`, `humidity`, `ph`, `rainfall`) and one crop-label column (`label`), 22 classes with 100 rows each. Recheck the file if the exact current data matters.
+- Trained artifact: `models/crop_model.pkl`. `modules/prediction_engine.py` loads it with joblib, predicts a crop, and returns the top five class probabilities.
+- `modules/explanation.py` changes one feature at a time to the whole-dataset median and measures the change in predicted-crop probability. The resulting “Impact”/“Importance” is a sensitivity comparison, not SHAP, causal attribution, or proof that a feature caused the prediction.
+- `modules/knowledge_graph.py` builds a NetworkX graph from dataset-level crop/factor statistics and compares entered conditions to observed ranges. These ranges describe the dataset; they are not established agronomic thresholds.
+- `modules/model_training.py` is the model-training script. Inspect its current implementation before relying on old model-training details or rerunning it; training may overwrite the existing artifact.
+
+## Important files and their roles
 
 ```text
-app.py
-modules/
-  prediction_engine.py
-  model_training.py
-  explanation.py
-  knowledge_graph.py
-  data_analysis.py
-  data_preprocessing.py
-  farmer.py, soil.py, weather.py, field.py, fertilizer.py, crop.py
+app.py                              Main farmer-facing Streamlit application
+admin_dashboard.py                 Password-gated area administration UI
+run_admin_dashboard.ps1            Local launcher for the admin dashboard
+PROJECT_CONTEXT_PROMPT.md           This reusable project context
+README.md                           Setup and usage notes; verify against current code
 database/
-  schema.sql
-  db_connection.py
-  save_records.py
-dataset/Crop_recommendation.csv
-models/crop_model.pkl
-test_comparison.py
-test_explanation.py
-test_knowledge_graph.py
-README.md
+  schema.sql                        Legacy database tables
+  area_schema.sql                   Additive area tables
+  area_management_migration.sql     Compatibility migration for area tables
+  farmer_land_area_nullable.sql     Optional legacy farmer-table migration
+  db_connection.py                  MySQL connection setup
+  save_records.py                   Legacy farmer and recommendation persistence
+modules/
+  area_management.py                Area CRUD and status handling
+  area_recommendation.py            Area inference and history persistence
+  geographical_service.py           Coordinates, distance, geocoding helper
+  soil_sampling.py                  Soil sample storage and representative summary
+  weather_service.py                Open-Meteo retrieval and 30-day aggregation
+  prediction_engine.py              Crop model prediction and ranking
+  explanation.py                    Feature sensitivity
+  knowledge_graph.py                Dataset-derived crop/factor graph
+  model_training.py                 Model training
+data/
+  nearby_reference_points.csv       Reference locations used by the app UI
+dataset/
+  Crop_recommendation.csv           Crop training/analysis dataset
+models/
+  crop_model.pkl                    Trained model artifact
+Test/                               Current test folder; inspect files before running
 ```
 
-Several small modules (`farmer.py`, `soil.py`, `weather.py`, `field.py`, `fertilizer.py`, `crop.py`) currently appear to be simple dataset inspection or scaffolding; inspect before treating them as active application features. `modules/recommendation.py` also loads the model and offers a similar recommendation helper, but the active `app.py` imports `recommend_crop` from `modules.prediction_engine.py`.
+Other modules, notebooks, documents, backups, and archive folders exist. Inspect them only as relevant; do not treat them as active app code without confirming imports/call sites.
 
-## How to work with me
+## Setup and workspace cautions
 
-When I request an upgrade:
-
-1. Inspect the current implementation, relevant files, and Git status first. Preserve existing user work and avoid editing backups or unrelated files.
-2. Explain the intended changes briefly, then implement the complete requested feature in the existing architecture unless a redesign is necessary. Ask a concise question only when a material requirement cannot be reasonably inferred.
-3. Keep ML claims accurate, protect credentials, and clearly distinguish dataset observations from real-world agronomic guidance.
-4. Do not run tests or verification commands unless I ask you to test/verify; if I do ask, report exactly what ran and the outcome. Do not claim success without evidence.
-5. At the end, summarize files changed, behavior added/fixed, and any setup or data migration steps I need to perform.
-
-Start by telling me you have read this context, then inspect the repository and ask what upgrade I want to work on next.
+- The intended user-facing launch is from the project root using the local Windows virtual environment, for example `.\venv\Scripts\python.exe -m streamlit run app.py`; confirm current README and dependencies before giving exact setup instructions.
+- The workspace currently has uncommitted changes and reorganization (including deleted tracked files and untracked replacement folders/files). Check `git status` in the live repository; do not assume the current file layout or discard any change.
+- At the time this prompt was updated, `requirements.txt` appeared deleted in the worktree even though README refers to installing from it. Check the current status before advising installation. Do not invent a dependency manifest.
+- Several paths are relative to the project root, such as the model, dataset, and reference-location CSV. Launch from the root unless the code is made path-independent.
+- A sensitive `Database Password.txt` file may exist in the workspace. Do not open it or include its contents anywhere.
+- README and code may disagree as features evolve. For example, confirm whether area registration uses reference points, custom coordinates, or geocoding by examining `app.py` and its call sites.
 
 ---
 
-This prompt was generated from a repository inspection. Verify all details against the current code before making project changes.
+End of reusable project prompt. Check the actual repository and current Git status before making any changes.

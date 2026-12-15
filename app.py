@@ -3,16 +3,21 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import networkx as nx
+from datetime import date, timedelta
 
 from modules.prediction_engine import recommend_crop
 from modules.explanation import explain_prediction
-from database.save_records import save_farmer_record
+from database.save_records import save_farmer_details
 
 from modules.knowledge_graph import (
     get_crop_factors,
     get_crop_subgraph,
     compare_crop_conditions
 )
+from modules.area_management import register_zone, update_zone, list_zones, set_zone_status
+from modules.soil_sampling import add_sample, get_samples, representative_measurements
+from modules.weather_service import fetch_daily_weather, store_weather, get_model_weather, MODEL_RAINFALL_DAYS
+from modules.area_recommendation import recommend_for_area
 
 
 # =====================================
@@ -115,10 +120,13 @@ h3 { font-size: 1.15rem !important; }
     letter-spacing: 0.08em;
 }
 
-/* Buttons */
-.stButton > button {
+/* Buttons: regular and form-submit buttons */
+.stButton > button,
+.stFormSubmitButton > button,
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-secondary"] {
     background: linear-gradient(135deg, #28734e, #205c40);
-    color: white;
+    color: #ffffff !important;
     border: none;
     border-radius: 11px;
     min-height: 2.8rem;
@@ -128,7 +136,18 @@ h3 { font-size: 1.15rem !important; }
     transition: transform .18s ease, box-shadow .18s ease;
 }
 
-.stButton > button:hover {
+.stButton > button *,
+.stFormSubmitButton > button *,
+[data-testid="stBaseButton-primary"] *,
+[data-testid="stBaseButton-secondary"] * {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover,
+[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-secondary"]:hover {
     background: #173f32;
     color: white;
     border: none;
@@ -269,7 +288,7 @@ border:1px solid #E1E9DF; border-radius:15px;
 margin-bottom:15px;">
     <h3 style="color:#173F32;">👨‍🌾 Farmer Information</h3>
     <p style="color:#718078; font-size:13px;">
-        Enter the farmer's basic details and land information.
+        Enter the farmer's name and location.
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -288,128 +307,135 @@ with farmer_col2:
         placeholder="Village, district or city"
     )
 
-field_area = st.number_input(
-    "Land Area (acres)",
-    min_value=0.0,
-    value=1.0,
-    step=0.5
-)
-
 st.divider()
 
 
 
 # =====================================
-# 2. SOIL INFORMATION
-# =====================================
-
+# 2. AREA SOIL AND WEATHER INPUTS
 st.html('<div id="section-soil-analysis"></div>')
+st.markdown("### Area Soil & Weather Inputs")
+st.caption("Select a registered zone, add soil samples and refresh area weather.")
 
+with st.expander("Register a farming zone"):
+    candidates = pd.read_csv("data/nearby_reference_points.csv")
+    st.subheader("Select an existing reference location")
+    with st.form("register_existing_reference"):
+        candidate_name = st.selectbox("Reference location", candidates.locality.tolist())
+        candidate = candidates[candidates.locality == candidate_name].iloc[0]
+        existing_zone_name = st.text_input("Farm / farming zone name for this location")
+        existing_notes = st.text_input("Remarks (optional)")
+        register_existing = st.form_submit_button("Add farm at selected location")
+    if register_existing:
+        try:
+            created_zone_id = register_zone(existing_zone_name, "West Bengal", "Paschim Bardhaman", candidate.block,
+                candidate.locality, candidate.latitude, candidate.longitude,
+                notes=existing_notes or f"Reference point from CGWB ({candidate.source_year}); verify actual zone locally.")
+            st.session_state["newly_registered_area_id"] = created_zone_id
+            st.success("Farm area registered with Pending status.")
+        except Exception as exc:
+            st.error(f"Could not register reference point: {exc}")
 
-# =====================================
-# 2. SOIL INFORMATION
-# =====================================
+    if "show_custom_area_form" not in st.session_state:
+        st.session_state.show_custom_area_form = False
+    if st.button("Add new location" if not st.session_state.show_custom_area_form else "Cancel adding location",
+                 key="toggle_custom_area_form"):
+        st.session_state.show_custom_area_form = not st.session_state.show_custom_area_form
+    if st.session_state.show_custom_area_form:
+        st.subheader("Add a new reference location")
+        st.caption("Use this if your locality is not in the reference-location list. Enter coordinates from a trusted source.")
+        with st.form("register_custom_reference"):
+            c1,c2=st.columns(2)
+            zone_state=c1.text_input("State",value="West Bengal")
+            zone_district=c2.text_input("District",value="Paschim Bardhaman")
+            c3,c4=st.columns(2)
+            zone_block=c3.text_input("Block/subdivision (optional)")
+            zone_locality=c4.text_input("Locality/village")
+            zone_name=st.text_input("Farm / farming zone name")
+            c5,c6=st.columns(2)
+            zone_lat=c5.number_input("Latitude",min_value=-90.0,max_value=90.0,value=0.0,format="%.7f")
+            zone_lon=c6.number_input("Longitude",min_value=-180.0,max_value=180.0,value=0.0,format="%.7f")
+            zone_coverage=st.text_input("Geographical coverage (optional)")
+            zone_notes=st.text_input("Remarks (optional)")
+            register_custom=st.form_submit_button("Save new location")
+        if register_custom:
+            try:
+                if zone_lat == 0 and zone_lon == 0:
+                    raise ValueError("Enter actual coordinates for this location.")
+                created_zone_id = register_zone(zone_name,zone_state,zone_district,zone_block,zone_locality,zone_lat,zone_lon,
+                    notes=zone_notes or None,coverage_description=zone_coverage or None)
+                st.session_state["newly_registered_area_id"] = created_zone_id
+                st.session_state.show_custom_area_form = False
+                st.success("New location saved with Pending status.")
+            except Exception as exc:
+                st.error(f"Could not save new location: {exc}")
 
-st.markdown("""
-<div style="background:#FFFFFF; padding:22px;
-border:1px solid #E1E9DF; border-radius:15px;
-margin-bottom:15px;">
-    <h3 style="color:#173F32;">🌱 Soil Information</h3>
-    <p style="color:#718078; font-size:13px;">
-        Enter the nutrient levels and pH of the agricultural soil.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+areas = list_zones()
+area_map = {f"{a['zone_name']} - {a['locality_name']} [#{a['zone_id']}]": a for a in areas}
+area_options = ["Select an area"] + list(area_map)
+selected_area = st.selectbox("Farming area", area_options, index=0, key="farming_area_selector_v2")
+area = area_map.get(selected_area)
+soil = weather = None
+if area:
+    location = f"{area['locality_name']}, {area['district_name']}, {area['state_name']}"
+    with st.expander("Add a soil sample"):
+        with st.form("soil_sample_old_dashboard"):
+            point = st.text_input("Sampling point ID")
+            c1,c2,c3=st.columns(3)
+            sample_n=c1.number_input("Nitrogen (N)",min_value=0.0)
+            sample_p=c2.number_input("Phosphorus (P)",min_value=0.0)
+            sample_k=c3.number_input("Potassium (K)",min_value=0.0)
+            sample_ph=st.number_input("Soil pH",0.0,14.0,6.5)
+            sample_date=st.date_input("Collection date",value=date.today())
+            sample_source=st.text_input("Lab/source (optional)")
+            save_sample=st.form_submit_button("Save sample")
+        if save_sample:
+            try:
+                add_sample(area["zone_id"],point,float(area["latitude"]),float(area["longitude"]),sample_n,sample_p,sample_k,sample_ph,sample_date,sample_source)
+                st.session_state.pop("area_recommendation_result", None)
+                st.session_state.pop("area_recommendation_zone_id", None)
+                st.success("Soil sample saved.")
+            except Exception as exc: st.error(f"Could not save sample: {exc}")
+    soil=representative_measurements(area["zone_id"])
+    if soil:
+        st.success(f"Loaded saved soil data automatically from {soil['sample_count']} sample point(s).")
+        st.dataframe(pd.DataFrame([{
+            "Soil measure": label,
+            "Area value used": round(soil[key]["mean"], 2),
+            "Lowest sample": round(soil[key]["min"], 2),
+            "Highest sample": round(soil[key]["max"], 2),
+            "Variation (std dev)": round(soil[key]["stddev"], 2),
+        } for label, key in [("Nitrogen (N)", "nitrogen"), ("Phosphorus (P)", "phosphorus"),
+                             ("Potassium (K)", "potassium"), ("Soil pH", "ph")]]),
+            hide_index=True, use_container_width=True)
+        with st.expander("View individual saved soil samples"):
+            st.dataframe(pd.DataFrame(get_samples(area["zone_id"])), hide_index=True, use_container_width=True)
+    else:
+        st.info("No soil samples are saved for this area yet. Add a sample to enable recommendations.")
+    if st.button("Refresh area weather"):
+        try:
+            today=date.today()
+            records=fetch_daily_weather(float(area["latitude"]),float(area["longitude"]),today-timedelta(days=MODEL_RAINFALL_DAYS),today)
+            store_weather(area["zone_id"],records)
+            st.session_state.pop("area_recommendation_result", None)
+            st.session_state.pop("area_recommendation_zone_id", None)
+            st.success(f"Saved {len(records)} weather days.")
+        except Exception as exc: st.error(f"Weather refresh failed: {exc}")
+    weather=get_model_weather(area["zone_id"])
+    st.caption(f"Weather period: {weather['days']} days" if weather else "Weather unavailable; refresh it before recommending.")
+    if not area["is_verified"]: st.warning("This area must be verified before recommendations are enabled.")
 
-col1, col2, col3 = st.columns(3)
+if soil and weather:
+    nitrogen = soil["nitrogen"]["mean"]
+    phosphorus = soil["phosphorus"]["mean"]
+    potassium = soil["potassium"]["mean"]
+    ph = soil["ph"]["mean"]
+    temperature = weather["temperature"]
+    humidity = weather["humidity"]
+    rainfall = weather["rainfall"]
+else:
+    nitrogen = phosphorus = potassium = ph = temperature = humidity = rainfall = None
 
-with col1:
-    nitrogen = st.number_input(
-        "Nitrogen (N)",
-        min_value=0.0,
-        value=90.0,
-        help="Nitrogen level in the soil."
-    )
-
-with col2:
-    phosphorus = st.number_input(
-        "Phosphorus (P)",
-        min_value=0.0,
-        value=42.0,
-        help="Phosphorus level in the soil."
-    )
-
-with col3:
-    potassium = st.number_input(
-        "Potassium (K)",
-        min_value=0.0,
-        value=43.0,
-        help="Potassium level in the soil."
-    )
-
-ph = st.number_input(
-    "Soil pH",
-    min_value=0.0,
-    max_value=14.0,
-    value=6.5,
-    help="Soil pH value, from 0 to 14."
-)
-
-st.divider()
-
-
-
-# =====================================
-# 3. WEATHER INFORMATION
-# =====================================
-
-
-# =====================================
-# 3. WEATHER INFORMATION
-# =====================================
-
-st.markdown("""
-<div style="background:#FFFFFF; padding:22px;
-border:1px solid #E1E9DF; border-radius:15px;
-margin-bottom:15px;">
-    <h3 style="color:#173F32;">🌦️ Weather Information</h3>
-    <p style="color:#718078; font-size:13px;">
-        Enter the current environmental and rainfall conditions.
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
-col4, col5, col6 = st.columns(3)
-
-with col4:
-    temperature = st.number_input(
-        "Temperature (°C)",
-        value=20.87,
-        help="Environmental temperature in degrees Celsius."
-    )
-
-with col5:
-    humidity = st.number_input(
-        "Humidity (%)",
-        min_value=0.0,
-        max_value=100.0,
-        value=82.0,
-        help="Relative humidity percentage."
-    )
-
-with col6:
-    rainfall = st.number_input(
-        "Rainfall (mm)",
-        min_value=0.0,
-        value=202.93,
-        help="Rainfall measured in millimetres."
-    )
-
-st.divider()
-
-
-
-# =====================================
 # 4. CROP RECOMMENDATION
 # =====================================
 
@@ -445,36 +471,57 @@ with button_col2:
         use_container_width=True
     )
 
-if recommend_clicked:
+farmer_details_saved = None
+if recommend_clicked and farmer_name.strip() and location.strip():
+    farmer_details_saved = save_farmer_details(
+        farmer_name.strip(),
+        location.strip()
+    )
+    if not farmer_details_saved:
+        st.warning(
+            "Farmer details could not be saved to MySQL. "
+            "Check MYSQL_PASSWORD and confirm database/schema.sql has been applied."
+        )
+    elif not area or not soil or not weather or not area["is_verified"]:
+        st.success("Farmer details saved to MySQL.")
+
+if recommend_clicked or (area and st.session_state.get("area_recommendation_zone_id") == area["zone_id"]):
 
 
-    if not farmer_name.strip() or not location.strip():
+    if not farmer_name.strip():
 
         st.warning(
-            "Please enter farmer name and location."
+            "Please enter the farmer name."
         )
 
-    elif field_area <= 0:
+    elif not location.strip():
+        st.warning("Please enter a location or select a farming area.")
 
-        st.warning(
-            "Please enter a valid land area."
-        )
-
+    elif not area:
+        st.warning("Register and select a farming area first.")
+    elif not soil:
+        st.warning("Add at least one soil sample for this area.")
+    elif not weather:
+        st.warning("Refresh weather and save a complete 30-day period for this area.")
+    elif not area["is_verified"]:
+        st.warning("Only verified farming areas can receive recommendations.")
     else:
 
         # =====================================
         # RANDOM FOREST PREDICTION
         # =====================================
 
-        prediction, results = recommend_crop(
-            nitrogen,
-            phosphorus,
-            potassium,
-            temperature,
-            humidity,
-            ph,
-            rainfall
-        )
+        try:
+            if recommend_clicked:
+                predicted_crop, results, explanation = recommend_for_area(area["zone_id"], soil, weather)
+                st.session_state["area_recommendation_result"] = (predicted_crop, results, explanation)
+                st.session_state["area_recommendation_zone_id"] = area["zone_id"]
+            else:
+                predicted_crop, results, explanation = st.session_state["area_recommendation_result"]
+            prediction = predicted_crop
+        except Exception as exc:
+            st.error(f"Recommendation could not be completed: {exc}")
+            st.stop()
 
         
         # =====================================
@@ -542,42 +589,19 @@ if recommend_clicked:
 
         st.header("🤖 Explainable AI (Feature Sensitivity Analysis)")
 
-        predicted_crop, explanation = explain_prediction(
-            nitrogen,
-            phosphorus,
-            potassium,
-            temperature,
-            humidity,
-            ph,
-            rainfall
-        )
+        st.caption(f"Area: {location} | Soil sample points: {soil['sample_count']} | Weather period: {weather['period_start']} to {weather['period_end']} ({weather['days']} days)")
 
-        # =====================================
-        # SAVE RECORDS TO MYSQL DATABASE
-        # =====================================
-
-        st.html('<div id="section-database"></div>')
-        database_saved = save_farmer_record(
-            farmer_name=farmer_name,
-            location=location,
-            land_area=field_area,
-            nitrogen=nitrogen,
-            phosphorus=phosphorus,
-            potassium=potassium,
-            temperature=temperature,
-            humidity=humidity,
-            ph=ph,
-            rainfall=rainfall,
-            recommended_crop=predicted_crop
-        )
-
-        if database_saved:
-            st.success("Farmer details and crop recommendation saved to MySQL!")
-        else:
-            st.warning(
-                "Crop recommendation generated, but database saving failed. "
-                "Check MYSQL_PASSWORD and confirm database/schema.sql has been applied."
-            )
+        if recommend_clicked:
+            if farmer_details_saved:
+                st.success(
+                    "Farmer details, soil samples, weather records, and crop "
+                    "recommendation saved to MySQL."
+                )
+            else:
+                st.warning(
+                    "Soil samples, weather records, and crop recommendation were "
+                    "saved, but farmer details could not be saved to MySQL."
+                )
 
         st.write(
             f"The model recommended "

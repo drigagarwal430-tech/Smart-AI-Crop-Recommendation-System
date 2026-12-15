@@ -1,0 +1,11 @@
++-------------------------+
+| Tables_in_smart_crop_db |
++-------------------------+
+| area_recommendations    |
+| farmers                 |
+| farming_zones           |
+| recommendations         |
+| soil_samples            |
+| soil_weather            |
+| weather_records         |
++-------------------------+
