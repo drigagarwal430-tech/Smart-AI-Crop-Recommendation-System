@@ -13,7 +13,7 @@ def fetch_daily_weather(latitude, longitude, start_date=None, end_date=None):
     end_date=end_date or date.today()
     params=urlencode({"latitude":latitude,"longitude":longitude,"start_date":start_date,"end_date":end_date,
        "daily":"temperature_2m_mean,relative_humidity_2m_mean,precipitation_sum","timezone":"auto"})
-    req=Request(f"https://archive-api.open-meteo.com/v1/archive?{params}",headers={"User-Agent":"SmartCropAI/1.0"})
+    req=Request(f"https://archive-api.open-meteo.com/v1/archive?{params}",headers={"User-Agent":"FasalMitra/1.0"})
     with urlopen(req,timeout=20) as response: data=json.loads(response.read().decode("utf-8"))
     daily=data.get("daily",{}); result=[]
     for i,day in enumerate(daily.get("time",[])):

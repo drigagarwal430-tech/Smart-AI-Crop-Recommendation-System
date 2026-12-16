@@ -1,4 +1,4 @@
-"""Parameterized CRUD and status operations for SmartCrop farming zones."""
+"""Parameterized CRUD and status operations for FasalMitra farming zones."""
 from mysql.connector import IntegrityError
 
 from database.db_connection import create_connection

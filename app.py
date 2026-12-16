@@ -26,13 +26,13 @@ from modules.ui_theme import inject_theme, status_badge
 # =====================================
 
 st.set_page_config(
-    page_title="SmartCrop AI",
+    page_title="FasalMitra – Smart Area-Based Crop Recommendation",
     page_icon="🌱",
     layout="wide"
 )
 
 # =====================================
-# PREMIUM SMARTCROP AI DESIGN
+# PREMIUM FASALMITRA DESIGN
 # =====================================
 
 inject_theme("""
@@ -58,7 +58,7 @@ inject_theme("""
 with st.sidebar:
 
     st.markdown(
-        '<div style="padding:.25rem 0 .15rem;"><div style="font-size:1.45rem;font-weight:800;">🌱 SmartCrop AI</div>'
+        '<div style="padding:.25rem 0 .15rem;"><div style="font-size:1.45rem;font-weight:800;">🌱 FasalMitra</div>'
         '<div style="color:#BFD7C6;font-size:.72rem;font-weight:700;letter-spacing:.12em;margin-top:.25rem;">PRECISION AGRICULTURE</div></div>',
         unsafe_allow_html=True,
     )
@@ -95,9 +95,10 @@ st.markdown(
     """
     <div class="sc-hero">
         <div class="sc-hero-kicker">SMART AGRICULTURE PLATFORM</div>
-        <h1>SmartCrop AI</h1>
-        <p style="font-size:1.08rem;font-weight:650;">Intelligent Area-Based Crop Recommendation System</p>
-        <p class="sc-hero-copy">Empowering smarter agricultural decisions through soil intelligence, weather analytics and explainable AI.</p>
+        <h1>FasalMitra</h1>
+        <p style="font-size:1.08rem;font-weight:650;">FasalMitra – Smart Area-Based Crop Recommendation</p>
+        <p style="font-weight:650;">Your Farming Companion for Smarter Crop Choices.</p>
+        <p class="sc-hero-copy">AI-powered area-based recommendations combining soil analysis, historical weather, Machine Learning, Explainable AI and a Soil-Crop Knowledge Graph.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -807,5 +808,5 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
 st.divider()
 
 st.caption(
-    "Smart Crop Recommendation System | B.Tech Minor Project"
+    "FasalMitra | Your Farming Companion for Smarter Crop Choices."
 )

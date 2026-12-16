@@ -1,4 +1,4 @@
-"""Local administrator UI for reviewing SmartCrop farming-zone requests."""
+"""Local administrator UI for reviewing FasalMitra farming-zone requests."""
 import hmac
 import os
 import pandas as pd
@@ -7,7 +7,7 @@ import streamlit as st
 from modules.area_management import list_zones, update_zone, set_zone_status
 from modules.ui_theme import inject_theme, status_badge
 
-st.set_page_config(page_title="SmartCrop AI — Area Administration", page_icon="🌱", layout="wide")
+st.set_page_config(page_title="FasalMitra — Area Administration", page_icon="🌱", layout="wide")
 inject_theme("""
 .admin-login-wrap { max-width: 620px; margin: 4rem auto; }
 .admin-header { background:#14532D;border-radius:18px;padding:24px 28px;margin-bottom:18px;color:#FFFFFF; }
@@ -16,15 +16,28 @@ inject_theme("""
 .admin-kicker { color:#BFD9C6;font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase; }
 """)
 
+with st.sidebar:
+    st.markdown("## 🌱 FasalMitra")
+    st.caption("Your Farming Companion for Smarter Crop Choices.")
+    st.divider()
+    st.caption("Area Administration")
+
+
+def render_footer():
+    st.divider()
+    st.caption("FasalMitra | Your Farming Companion for Smarter Crop Choices.")
+
+
 admin_password = os.environ.get("ADMIN_PASSWORD")
 if not admin_password:
     st.error("Admin dashboard is locked. Set ADMIN_PASSWORD in the PowerShell session before launching this page.")
+    render_footer()
     st.stop()
 
 if not st.session_state.get("admin_authenticated"):
     st.markdown(
         '<div class="admin-login-wrap"><div class="admin-header">'
-        '<div class="admin-kicker">SmartCrop AI</div><h1>Area Administration</h1>'
+        '<div class="admin-kicker">FasalMitra</div><h1>Area Administration</h1>'
         '<p>Secure administrator access</p></div></div>',
         unsafe_allow_html=True,
     )
@@ -41,6 +54,7 @@ if not st.session_state.get("admin_authenticated"):
                     st.session_state.admin_authenticated = True
                     st.rerun()
                 st.error("Incorrect administrator password.")
+    render_footer()
     st.stop()
 
 success_message = st.session_state.pop("admin_success_message", None)
@@ -51,7 +65,7 @@ header_left, header_right = st.columns([4, 1])
 with header_left:
     st.markdown(
         '<div class="admin-header"><div class="admin-kicker">Administration</div>'
-        '<h1>SmartCrop AI</h1><p>Farming zone management and verification</p></div>',
+        '<h1>FasalMitra — Area Administration</h1><p>Farming zone management and verification</p></div>',
         unsafe_allow_html=True,
     )
 with header_right:
@@ -70,6 +84,7 @@ except Exception as exc:
 
 if not zones:
     st.info("No farming areas match the current search.")
+    render_footer()
     st.stop()
 
 zone_count = len(zones)
@@ -143,3 +158,5 @@ if save:
         st.rerun()
     except Exception as exc:
         st.error(f"Could not save area: {exc}")
+
+render_footer()

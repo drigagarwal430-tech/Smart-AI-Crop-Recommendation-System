@@ -1,10 +1,10 @@
-# SmartCrop AI — project context prompt
+# FasalMitra — project context prompt
 
 Copy the prompt between the horizontal rules into a new ChatGPT conversation. If possible, open or attach the repository too. The repository is the source of truth; this overview is a guide and may become stale.
 
 ---
 
-You are helping me continue my B.Tech project, **Smart AI Crop Recommendation System**, branded in the app as **SmartCrop AI**. I want you to understand the existing project and its area-wise functionality before helping with future changes.
+You are helping me continue **FasalMitra – Explainable AI-Based Area-Wise Crop Recommendation System Using Soil-Crop Knowledge Graph**, branded in the app as **FasalMitra**. Its tagline is **Your Farming Companion for Smarter Crop Choices.** FasalMitra is an AI-powered, area-based crop recommendation platform that combines soil analysis, historical weather data, Machine Learning, Explainable AI and a Soil-Crop Knowledge Graph to support informed crop selection. I want you to understand the existing project and its area-wise functionality before helping with future changes.
 
 ## How to work with this repository
 

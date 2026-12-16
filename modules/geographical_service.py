@@ -23,7 +23,7 @@ def distance_km(lat1, lon1, lat2, lon2):
 def geocode(query, count=10):
     """Search Open-Meteo geocoding; coordinates are returned by the provider."""
     params = urlencode({"name": query, "count": count, "language": "en", "format": "json"})
-    req = Request(f"https://geocoding-api.open-meteo.com/v1/search?{params}", headers={"User-Agent": "SmartCropAI/1.0"})
+    req = Request(f"https://geocoding-api.open-meteo.com/v1/search?{params}", headers={"User-Agent": "FasalMitra/1.0"})
     with urlopen(req, timeout=15) as response:
         data = json.loads(response.read().decode("utf-8"))
     return data.get("results", [])

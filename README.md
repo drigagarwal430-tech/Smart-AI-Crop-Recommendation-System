@@ -1,4 +1,11 @@
-# Smart AI Crop Recommendation System
+# FasalMitra
+
+- **Full project title:** FasalMitra – Explainable AI-Based Area-Wise Crop Recommendation System Using Soil-Crop Knowledge Graph
+- **Tagline:** Your Farming Companion for Smarter Crop Choices.
+
+FasalMitra is an AI-powered, area-based crop recommendation platform that combines
+soil analysis, historical weather data, Machine Learning, Explainable AI and a
+Soil-Crop Knowledge Graph to support informed crop selection.
 
 ## Run on Windows
 

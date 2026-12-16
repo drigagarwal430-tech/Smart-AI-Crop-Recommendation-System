@@ -1,4 +1,4 @@
--- DESTRUCTIVE: removes every row from the SmartCrop application tables.
+-- DESTRUCTIVE: removes every row from the FasalMitra application tables.
 -- TRUNCATE also resets each table's AUTO_INCREMENT counter to 1.
 -- Tables and schema remain in place. Run only against smart_crop_db.
 
