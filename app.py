@@ -18,6 +18,7 @@ from modules.area_management import register_zone, update_zone, list_zones, set_
 from modules.soil_sampling import add_sample, get_samples, representative_measurements
 from modules.weather_service import fetch_daily_weather, store_weather, get_model_weather, MODEL_RAINFALL_DAYS
 from modules.area_recommendation import recommend_for_area
+from modules.ui_theme import inject_theme, status_badge
 
 
 # =====================================
@@ -25,7 +26,7 @@ from modules.area_recommendation import recommend_for_area
 # =====================================
 
 st.set_page_config(
-    page_title="Smart Crop Recommendation",
+    page_title="SmartCrop AI",
     page_icon="🌱",
     layout="wide"
 )
@@ -34,156 +35,20 @@ st.set_page_config(
 # PREMIUM SMARTCROP AI DESIGN
 # =====================================
 
-st.markdown("""
-<style>
-
-/* SmartCrop dashboard theme */
-:root {
-    --ink: #17352b;
-    --muted: #687b71;
-    --green: #28734e;
-    --line: #e3ebe4;
-    --surface: #ffffff;
-    --font-sans: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+inject_theme("""
+.sc-hero {
+    background: #14532D;
+    border: 1px solid #14532D;
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 18px;
+    color: #FFFFFF;
 }
-
-.stApp {
-    background: radial-gradient(ellipse at 88% 0%, #edf6ee 0%, transparent 34%), #f5f8f5;
-    color: var(--ink);
-    font-family: var(--font-sans);
-}
-
-html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 2rem;
-}
-
-/* Hide default Streamlit decoration */
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-
-/* Main content spacing */
-.block-container {
-    padding: 2.2rem 2.5rem 3.5rem;
-    max-width: 1500px;
-}
-
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #153b2e 0%, #1c4b37 100%);
-    border-right: 1px solid rgba(255,255,255,.08);
-}
-
-[data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
-}
-
-/* Main headings */
-h1, h2, h3 {
-    color: var(--ink) !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.025em;
-    line-height: 1.2 !important;
-}
-
-h1 { font-size: clamp(2rem, 3vw, 2.8rem) !important; }
-h2 { font-size: 1.65rem !important; }
-h3 { font-size: 1.15rem !important; }
-[data-testid="stMarkdownContainer"] p { color: var(--muted); line-height: 1.65; }
-[data-testid="stVerticalBlockBorderWrapper"] { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 26px rgba(24, 62, 43, .045); }
-
-/* Sidebar section links */
-.side-nav-link {
-    align-items: center;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    color: #e4efe7 !important;
-    display: flex;
-    gap: 0.8rem;
-    margin: 0.25rem 0;
-    padding: 0.72rem 0.8rem;
-    text-decoration: none !important;
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-}
-
-.side-nav-link:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #ffffff !important;
-    transform: translateX(2px);
-}
-
-.side-nav-index {
-    color: #a9cbb4 !important;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-}
-
-/* Buttons: regular and form-submit buttons */
-.stButton > button,
-.stFormSubmitButton > button,
-[data-testid="stBaseButton-primary"],
-[data-testid="stBaseButton-secondary"] {
-    background: linear-gradient(135deg, #28734e, #205c40);
-    color: #ffffff !important;
-    border: none;
-    border-radius: 11px;
-    min-height: 2.8rem;
-    padding: 0.65rem 1.2rem;
-    font-weight: 600;
-    box-shadow: 0 5px 14px rgba(40, 115, 78, .18);
-    transition: transform .18s ease, box-shadow .18s ease;
-}
-
-.stButton > button *,
-.stFormSubmitButton > button *,
-[data-testid="stBaseButton-primary"] *,
-[data-testid="stBaseButton-secondary"] * {
-    color: #ffffff !important;
-    opacity: 1 !important;
-}
-
-.stButton > button:hover,
-.stFormSubmitButton > button:hover,
-[data-testid="stBaseButton-primary"]:hover,
-[data-testid="stBaseButton-secondary"]:hover {
-    background: #173f32;
-    color: white;
-    border: none;
-    transform: translateY(-1px);
-    box-shadow: 0 8px 18px rgba(40, 115, 78, .24);
-}
-
-/* Input fields */
-.stTextInput input,
-.stNumberInput input {
-    border-radius: 10px;
-    border: 1px solid #d8e3da;
-    background-color: #FFFFFF;
-    min-height: 2.75rem;
-}
-
-[data-testid="stTextInput"] label, [data-testid="stNumberInput"] label { color: #355345; font-weight: 600; }
-[data-testid="stMetric"] { background: #f7faf7; border: 1px solid var(--line); padding: 15px 18px; border-radius: 13px; }
-[data-testid="stMetricValue"] { color: var(--ink); }
-
-/* Data tables */
-[data-testid="stDataFrame"] {
-    border: 1px solid #E0E8DE;
-    border-radius: 10px;
-}
-
-/* Dividers */
-hr {
-    border-color: #e2ebe3;
-    margin: 1.8rem 0;
-}
-
-@media (max-width: 760px) { .block-container { padding: 1.2rem 1rem 2rem; } }
-
-</style>
-""", unsafe_allow_html=True)
+.sc-hero h1 { color: #FFFFFF !important; margin: 6px 0 8px; }
+.sc-hero p { color: #DCEADF !important; margin: 4px 0; }
+.sc-hero-kicker { color: #BFD9C6 !important; font-size: .76rem; font-weight: 800; letter-spacing: .14em; }
+.sc-hero-copy { max-width: 760px; }
+""")
 
 
 # =====================================
@@ -192,9 +57,11 @@ hr {
 
 with st.sidebar:
 
-    st.markdown("# 🌱 SmartCrop AI")
-
-    st.caption("INTELLIGENT AGRICULTURE")
+    st.markdown(
+        '<div style="padding:.25rem 0 .15rem;"><div style="font-size:1.45rem;font-weight:800;">🌱 SmartCrop AI</div>'
+        '<div style="color:#BFD7C6;font-size:.72rem;font-weight:700;letter-spacing:.12em;margin-top:.25rem;">PRECISION AGRICULTURE</div></div>',
+        unsafe_allow_html=True,
+    )
 
     st.divider()
 
@@ -220,58 +87,22 @@ with st.sidebar:
 
     st.divider()
 
-    st.caption("Powered by Machine Learning")
-    st.caption("B.Tech Minor Project | 2026")
+    st.caption("Decision support powered by machine learning")
+    st.caption("Smart Agriculture Dashboard")
 
 
-# =====================================
-# APPLICATION HEADING
-# =====================================
-
-
-
-
-# =====================================
-# APPLICATION HEADING
-# =====================================
-
-
-st.html("""
-<div style="
-    background: linear-gradient(120deg, #173F32, #367A50);
-    padding: 30px;
-    border-radius: 18px;
-    margin-bottom: 25px;
-    color: white;
-">
-    <div style="font-size:13px; letter-spacing:2px; color:#D8E9D8;">
-        SMART AGRICULTURE PLATFORM
+st.markdown(
+    """
+    <div class="sc-hero">
+        <div class="sc-hero-kicker">SMART AGRICULTURE PLATFORM</div>
+        <h1>SmartCrop AI</h1>
+        <p style="font-size:1.08rem;font-weight:650;">Intelligent Area-Based Crop Recommendation System</p>
+        <p class="sc-hero-copy">Empowering smarter agricultural decisions through soil intelligence, weather analytics and explainable AI.</p>
     </div>
-
-    <h1 style="color:#FFFFFF !important; font-size:36px; margin:12px 0;">
-        🌱 SmartCrop AI
-    </h1>
-
-    <p style="color:#E2F0E3; font-size:16px;">
-        Intelligent Crop Recommendation & Soil Analysis
-    </p>
-
-    <p style="color:#D0E4D2; font-size:13px;">
-        Explainable AI Using Soil-Crop Knowledge Graph
-    </p>
-</div>
-""")
-
-st.write(
-    "Make informed crop decisions using soil nutrients, "
-    "weather conditions and machine learning."
+    """,
+    unsafe_allow_html=True,
 )
 
-st.divider()
-
-
-st.divider()
-
 
 # =====================================
 # 1. FARMER INFORMATION
@@ -282,30 +113,21 @@ st.divider()
 # 1. FARMER INFORMATION
 # =====================================
 
-st.markdown("""
-<div style="background:#FFFFFF; padding:22px;
-border:1px solid #E1E9DF; border-radius:15px;
-margin-bottom:15px;">
-    <h3 style="color:#173F32;">👨‍🌾 Farmer Information</h3>
-    <p style="color:#718078; font-size:13px;">
-        Enter the farmer's name and location.
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
-farmer_col1, farmer_col2 = st.columns(2)
-
-with farmer_col1:
-    farmer_name = st.text_input(
-        "Farmer Name",
-        placeholder="Enter farmer's full name"
-    )
-
-with farmer_col2:
-    location = st.text_input(
-        "Location",
-        placeholder="Village, district or city"
-    )
+with st.container(border=True):
+    st.markdown('<div class="sc-section-kicker">Farmer profile</div>', unsafe_allow_html=True)
+    st.markdown("#### Farmer Information")
+    st.caption("Enter the farmer details used for this recommendation.")
+    farmer_col1, farmer_col2 = st.columns(2)
+    with farmer_col1:
+        farmer_name = st.text_input(
+            "Farmer name",
+            placeholder="Enter farmer's full name"
+        )
+    with farmer_col2:
+        location = st.text_input(
+            "Location",
+            placeholder="Village, district or city"
+        )
 
 st.divider()
 
@@ -314,10 +136,11 @@ st.divider()
 # =====================================
 # 2. AREA SOIL AND WEATHER INPUTS
 st.html('<div id="section-soil-analysis"></div>')
-st.markdown("### Area Soil & Weather Inputs")
-st.caption("Select a registered zone, add soil samples and fetch area weather.")
+st.markdown('<div class="sc-section-kicker">Farm operations</div>', unsafe_allow_html=True)
+st.markdown("### Area, Soil & Weather")
+st.caption("Manage the farming area and verify the field conditions used for recommendation.")
 
-with st.expander("Register a farming zone"):
+with st.expander("Register or add a farming zone", expanded=False):
     candidates = pd.read_csv("data/nearby_reference_points.csv")
     st.subheader("Select an existing reference location")
     with st.form("register_existing_reference"):
@@ -372,58 +195,135 @@ with st.expander("Register a farming zone"):
 
 areas = list_zones()
 area_map = {f"{a['zone_name']} - {a['locality_name']} [#{a['zone_id']}]": a for a in areas}
+
+registered_count = len(areas)
+verified_count = sum(1 for area_item in areas if area_item["status"] == "Verified")
+try:
+    soil_sample_count = sum(len(get_samples(area_item["zone_id"])) for area_item in areas)
+except Exception:
+    soil_sample_count = 0
+
+latest_weather_end = None
+for area_item in areas:
+    try:
+        area_weather = get_model_weather(area_item["zone_id"])
+        if area_weather and (latest_weather_end is None or area_weather["period_end"] > latest_weather_end):
+            latest_weather_end = area_weather["period_end"]
+    except Exception:
+        continue
+
+st.markdown('<div class="sc-section-kicker">Dashboard overview</div>', unsafe_allow_html=True)
+overview_cols = st.columns(4)
+overview_items = [
+    ("Registered zones", str(registered_count)),
+    ("Verified zones", str(verified_count)),
+    ("Soil samples", str(soil_sample_count)),
+    ("Latest weather update", latest_weather_end or "Unavailable"),
+]
+for column, (label, value) in zip(overview_cols, overview_items):
+    with column:
+        st.markdown(
+            f'<div class="sc-card"><div class="sc-card-label">{label}</div><div class="sc-card-value">{value}</div></div>',
+            unsafe_allow_html=True,
+        )
+
 area_options = ["Select an area"] + list(area_map)
 selected_area = st.selectbox("Farming area", area_options, index=0, key="farming_area_selector_v2")
 area = area_map.get(selected_area)
 soil = weather = None
 if area:
     location = f"{area['locality_name']}, {area['district_name']}, {area['state_name']}"
-    with st.expander("Add a soil sample"):
+    status_html = status_badge(area["status"])
+    st.markdown(
+        f"""
+        <div class="sc-card" style="margin:.8rem 0 1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:start;gap:1rem;">
+                <div>
+                    <div class="sc-card-label">Selected farming area</div>
+                    <div style="font-size:1.18rem;font-weight:800;color:#1F2937;margin:.25rem 0;">
+                        {area['zone_name']}
+                    </div>
+                    <div style="color:#6B7280;">{area['locality_name']}, {area['district_name']}, {area['state_name']}</div>
+                </div>
+                {status_html}
+            </div>
+            <div style="margin-top:.8rem;color:#6B7280;font-size:.86rem;">
+                Latitude {float(area['latitude']):.5f} &nbsp; | &nbsp; Longitude {float(area['longitude']):.5f}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    with st.expander("Add a soil sample", expanded=True):
         with st.form("soil_sample_old_dashboard"):
-            point = st.text_input("Sampling point ID")
+            st.markdown("**Sampling point details**")
+            point = st.text_input("Sampling point ID", placeholder="e.g. Plot A-01")
+            sample_source=st.text_input("Lab/source (optional)", placeholder="Lab or field coordinator")
+            st.markdown("**Soil measurements**")
             c1,c2,c3=st.columns(3)
             sample_n=c1.number_input("Nitrogen (N)",min_value=0.0)
             sample_p=c2.number_input("Phosphorus (P)",min_value=0.0)
             sample_k=c3.number_input("Potassium (K)",min_value=0.0)
             sample_ph=st.number_input("Soil pH",0.0,14.0,6.5)
-            sample_date=st.date_input("Collection date",value=date.today())
-            sample_source=st.text_input("Lab/source (optional)")
             save_sample=st.form_submit_button("Save sample")
         if save_sample:
             try:
-                add_sample(area["zone_id"],point,float(area["latitude"]),float(area["longitude"]),sample_n,sample_p,sample_k,sample_ph,sample_date,sample_source)
+                add_sample(area["zone_id"],point,float(area["latitude"]),float(area["longitude"]),sample_n,sample_p,sample_k,sample_ph,date.today(),sample_source)
                 st.session_state.pop("area_recommendation_result", None)
                 st.session_state.pop("area_recommendation_zone_id", None)
                 st.success("Soil sample saved.")
             except Exception as exc: st.error(f"Could not save sample: {exc}")
     soil=representative_measurements(area["zone_id"])
     if soil:
-        st.success(f"Loaded saved soil data automatically from {soil['sample_count']} sample point(s).")
-        st.dataframe(pd.DataFrame([{
-            "Soil measure": label,
-            "Area value used": round(soil[key]["mean"], 2),
-            "Lowest sample": round(soil[key]["min"], 2),
-            "Highest sample": round(soil[key]["max"], 2),
-            "Variation (std dev)": round(soil[key]["stddev"], 2),
-        } for label, key in [("Nitrogen (N)", "nitrogen"), ("Phosphorus (P)", "phosphorus"),
-                             ("Potassium (K)", "potassium"), ("Soil pH", "ph")]]),
-            hide_index=True, use_container_width=True)
+        st.success(f"Representative soil data loaded from {soil['sample_count']} sample point(s).")
+        with st.container(border=True):
+            st.markdown("#### Soil summary")
+            st.caption("Area values are representative averages used by the recommendation workflow.")
+            st.dataframe(pd.DataFrame([{
+                "Soil measure": label,
+                "Average used": round(soil[key]["mean"], 2),
+                "Minimum": round(soil[key]["min"], 2),
+                "Maximum": round(soil[key]["max"], 2),
+                "Standard deviation": round(soil[key]["stddev"], 2),
+            } for label, key in [("Nitrogen (N)", "nitrogen"), ("Phosphorus (P)", "phosphorus"),
+                                 ("Potassium (K)", "potassium"), ("Soil pH", "ph")]]),
+                hide_index=True, use_container_width=True)
         with st.expander("View individual saved soil samples"):
-            st.dataframe(pd.DataFrame(get_samples(area["zone_id"])), hide_index=True, use_container_width=True)
+            samples_df = pd.DataFrame(get_samples(area["zone_id"])).drop(columns=["collected_on"], errors="ignore")
+            st.dataframe(samples_df, hide_index=True, use_container_width=True)
     else:
         st.info("No soil samples are saved for this area yet. Add a sample to enable recommendations.")
-    if st.button("Fetch Weather Data"):
-        try:
-            today=date.today()
-            records=fetch_daily_weather(float(area["latitude"]),float(area["longitude"]),today-timedelta(days=MODEL_RAINFALL_DAYS),today)
-            store_weather(area["zone_id"],records)
-            st.session_state.pop("area_recommendation_result", None)
-            st.session_state.pop("area_recommendation_zone_id", None)
-            st.success(f"Saved {len(records)} weather days.")
-        except Exception as exc: st.error(f"Weather fetch failed: {exc}")
-    weather=get_model_weather(area["zone_id"])
-    st.caption(f"Weather period: {weather['days']} days" if weather else "Weather unavailable; fetch it before recommending.")
-    if not area["is_verified"]: st.warning("This area must be verified before recommendations are enabled.")
+    with st.container(border=True):
+        st.markdown("#### Weather conditions")
+        weather_action, weather_status = st.columns([1, 2])
+        with weather_action:
+            if st.button("Fetch Weather Data", use_container_width=True):
+                try:
+                    today=date.today()
+                    records=fetch_daily_weather(float(area["latitude"]),float(area["longitude"]),today-timedelta(days=MODEL_RAINFALL_DAYS),today)
+                    store_weather(area["zone_id"],records)
+                    st.session_state.pop("area_recommendation_result", None)
+                    st.session_state.pop("area_recommendation_zone_id", None)
+                    st.success(f"Weather updated: {len(records)} observation days saved.")
+                except Exception as exc:
+                    st.error(f"Weather fetch failed: {exc}")
+        weather=get_model_weather(area["zone_id"])
+        with weather_status:
+            if weather:
+                st.success(
+                    f"Observations available: {weather['period_start']} to {weather['period_end']} "
+                    f"({weather['days']} days)"
+                )
+            else:
+                st.warning("Weather unavailable. Fetch data before recommending.")
+        if weather:
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Avg. temperature", f"{weather['temperature']:.1f} °C")
+            m2.metric("Avg. humidity", f"{weather['humidity']:.1f}%")
+            m3.metric("Total rainfall", f"{weather['rainfall']:.1f} mm")
+            m4.metric("Observation period", f"{weather['days']} days")
+    if not area["is_verified"]:
+        st.warning("This area must be verified before recommendations are enabled.")
 
 if soil and weather:
     nitrogen = soil["nitrogen"]["mean"]
@@ -446,21 +346,10 @@ st.html('<div id="section-crop-recommendation"></div>')
 # 4. CROP RECOMMENDATION
 # =====================================
 
-st.markdown("""
-<div style="
-    background: #FFFFFF;
-    border: 1px solid #E1E9DF;
-    border-radius: 15px;
-    padding: 22px;
-    margin-bottom: 18px;
-">
-    <h3 style="color:#173F32;">🔍 Crop Recommendation</h3>
-    <p style="color:#718078; font-size:13px;">
-        Analyze your farm conditions and discover a suitable crop
-        using our trained machine learning model.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+with st.container(border=True):
+    st.markdown('<div class="sc-section-kicker">Model decision support</div>', unsafe_allow_html=True)
+    st.markdown("### Crop Recommendation")
+    st.caption("Analyze the selected area using saved soil measurements and the latest complete 30-day weather period.")
 
 button_col1, button_col2, button_col3 = st.columns([1, 2, 1])
 
@@ -531,52 +420,49 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
         
  
 
-        st.html(f"""
-        <div style="
-            background: linear-gradient(120deg, #173F32, #367A50);
-            padding: 28px;
-            border-radius: 16px;
-            margin-top: 20px;
-            color: white;
-        ">
-            <p style="color:#D8E9D8; font-size:13px;
-                    letter-spacing:2px; font-weight:bold;">
-                YOUR SMART CROP RECOMMENDATION
-            </p>
-            <h2 style="color: #FFFFFF !important; font-size: 20px;">
-    🌾 Recommended Crop
-</h2>
-<h1 style="
-    color: #FFFFFF !important;
-    font-size: 42px;
-    font-weight: 800;
-">
-    {prediction.capitalize()}
-</h1>
-            <p style="color:#E2F0E3; font-size:14px;">
-                Selected by the trained Random Forest model
-            </p>
-        </div>
-        """)
-
-
-
-        st.subheader("🏆 Top 5 Recommended Crops")
-
-        for rank, (crop, score) in enumerate(results, start=1):
-
-            st.markdown(
-                f"**{rank}. {crop.capitalize()}**"
-                f"&nbsp;&nbsp; {score * 100:.2f}%",
-                unsafe_allow_html=True
-            )
-
-            st.progress(float(score))
-
-        st.info(
-            "These scores are model probability estimates, "
-            "not guarantees of successful cultivation."
+        st.markdown(
+            f"""
+            <div class="sc-card" style="background:#14532D;border-color:#14532D;margin-top:1rem;padding:26px;">
+                <div style="color:#C0D8C7;font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;">
+                    Top recommended crop
+                </div>
+                <div style="color:#FFFFFF;font-size:2.35rem;font-weight:850;margin:.35rem 0;">
+                    🌾 {prediction.capitalize()}
+                </div>
+                <div style="color:#DCEADF;">Selected by the trained Random Forest model</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
+
+        recommendation_left, recommendation_right = st.columns([1.15, 1])
+        with recommendation_left:
+            with st.container(border=True):
+                st.markdown("#### Top 5 predicted crops")
+                for rank, (crop, score) in enumerate(results, start=1):
+                    percentage = float(score) * 100
+                    rank_label = "Highest ranked" if rank == 1 else f"Rank {rank}"
+                    st.markdown(
+                        f'<div style="display:flex;justify-content:space-between;margin:.45rem 0 .15rem;">'
+                        f'<strong>{rank_label} · {crop.capitalize()}</strong>'
+                        f'<span style="color:#6B7280;">{percentage:.2f}%</span></div>',
+                        unsafe_allow_html=True,
+                    )
+                    st.progress(float(score))
+                st.caption("These scores are model probability estimates, not guarantees of successful cultivation.")
+        with recommendation_right:
+            with st.container(border=True):
+                st.markdown("#### Field conditions used")
+                s1, s2 = st.columns(2)
+                s1.metric("Nitrogen (N)", f"{nitrogen:.2f}")
+                s2.metric("Phosphorus (P)", f"{phosphorus:.2f}")
+                s3, s4 = st.columns(2)
+                s3.metric("Potassium (K)", f"{potassium:.2f}")
+                s4.metric("Soil pH", f"{ph:.2f}")
+                w1, w2, w3 = st.columns(3)
+                w1.metric("Temperature", f"{temperature:.1f} °C")
+                w2.metric("Humidity", f"{humidity:.1f}%")
+                w3.metric("Rainfall", f"{rainfall:.1f} mm")
 
 
         
@@ -587,9 +473,11 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
         st.html('<div id="section-explainable-ai"></div>')
         st.divider()
 
-        st.header("🤖 Explainable AI (Feature Sensitivity Analysis)")
-
-        st.caption(f"Area: {location} | Soil sample points: {soil['sample_count']} | Weather period: {weather['period_start']} to {weather['period_end']} ({weather['days']} days)")
+        with st.container(border=True):
+            st.markdown('<div class="sc-section-kicker">Model interpretation</div>', unsafe_allow_html=True)
+            st.markdown("### Explainable AI")
+            st.markdown("#### Feature Sensitivity Analysis")
+            st.caption(f"Area: {location} | Soil sample points: {soil['sample_count']} | Weather period: {weather['period_start']} to {weather['period_end']} ({weather['days']} days)")
 
         if recommend_clicked:
             if farmer_details_saved:
@@ -609,7 +497,7 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
             "based on the entered soil and weather conditions."
         )
 
-        st.subheader("📊 Feature Sensitivity Results")
+        st.markdown("#### Feature sensitivity results")
 
         st.dataframe(
             explanation[
@@ -619,7 +507,7 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
             hide_index=True
         )
 
-        st.subheader("📈 Feature Importance")
+        st.markdown("#### Feature importance")
 
         # A compact horizontal chart makes feature importance easier to scan.
         chart_data = explanation.sort_values("Importance", ascending=True)
@@ -642,9 +530,9 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
         fig.tight_layout(pad=1.5)
         st.pyplot(fig, use_container_width=True)
         plt.close(fig)
-        st.caption("Bar color reflects sensitivity direction: green is positive, terracotta is negative.")
+        st.caption("Bar color reflects sensitivity direction: green is positive, terracotta is negative. Feature impact represents model sensitivity, not causal attribution.")
 
-        st.subheader("🔍 Understanding the Explanation")
+        st.markdown("#### Understanding the explanation")
 
         st.write(
             "Feature sensitivity analysis measures how the "
@@ -682,12 +570,10 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
         st.html('<div id="section-knowledge-graph"></div>')
         st.divider()
 
-        st.header("🌐 Soil-Crop Knowledge Graph")
-
-        st.write(
-            "Explore the soil and weather information "
-            "associated with the recommended crop."
-        )
+        with st.container(border=True):
+            st.markdown('<div class="sc-section-kicker">Knowledge layer</div>', unsafe_allow_html=True)
+            st.markdown("### Soil-Crop Knowledge Graph")
+            st.caption("Explore observed soil and weather relationships associated with the recommended crop.")
 
         crop_knowledge = get_crop_factors(predicted_crop)
 
@@ -725,7 +611,7 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
             st.html('<div id="section-farmer-analysis"></div>')
             st.divider()
 
-            st.subheader("📋 Farmer Condition Analysis")
+            st.markdown("#### Farmer condition comparison")
 
             input_values = {
                 "N": nitrogen,
@@ -789,7 +675,7 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
 
             st.divider()
 
-            st.subheader("🌐 Visual Soil-Crop Knowledge Graph")
+            st.markdown("#### Visual soil-crop knowledge graph")
 
             crop_graph = get_crop_subgraph(predicted_crop)
 
@@ -819,11 +705,11 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
                 }
 
                 fig, ax = plt.subplots(
-                    figsize=(10, 7),
-                    dpi=140
+                    figsize=(11, 7),
+                    dpi=150
                 )
-                fig.patch.set_facecolor("#f8fbf8")
-                ax.set_facecolor("#f8fbf8")
+                fig.patch.set_facecolor("#ffffff")
+                ax.set_facecolor("#ffffff")
 
                 # Draw relationships
                 nx.draw_networkx_edges(
@@ -833,8 +719,8 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
                     arrowstyle="-|>",
                     arrowsize=11,
                     width=1.5,
-                    edge_color="#91b59a",
-                    alpha=0.8,
+                    edge_color="#A7C2AD",
+                    alpha=0.9,
                     ax=ax
                 )
 
@@ -846,15 +732,15 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
                     ax.text(
                         x, y,
                         node,
-                        fontsize=8.5,
+                        fontsize=9,
                         fontweight="bold",
                         ha="center",
                         va="center",
                         color="#244536",
                         bbox=dict(
-                            boxstyle="round,pad=0.65,rounding_size=0.18",
-                            facecolor="#e4f1e6",
-                            edgecolor="#a9cfaf",
+                            boxstyle="round,pad=0.68,rounding_size=0.20",
+                            facecolor="#EDF6EF",
+                            edgecolor="#B9D4BF",
                             linewidth=1.2
                         )
                     )
@@ -874,8 +760,8 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
                         color="#ffffff",
                         bbox=dict(
                             boxstyle="round,pad=0.8",
-                            facecolor="#205c40",
-                            edgecolor="#16442f",
+                            facecolor="#14532D",
+                            edgecolor="#14532D",
                             linewidth=1.8
                         )
                     )
