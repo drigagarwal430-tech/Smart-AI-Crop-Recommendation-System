@@ -315,7 +315,7 @@ st.divider()
 # 2. AREA SOIL AND WEATHER INPUTS
 st.html('<div id="section-soil-analysis"></div>')
 st.markdown("### Area Soil & Weather Inputs")
-st.caption("Select a registered zone, add soil samples and refresh area weather.")
+st.caption("Select a registered zone, add soil samples and fetch area weather.")
 
 with st.expander("Register a farming zone"):
     candidates = pd.read_csv("data/nearby_reference_points.csv")
@@ -412,7 +412,7 @@ if area:
             st.dataframe(pd.DataFrame(get_samples(area["zone_id"])), hide_index=True, use_container_width=True)
     else:
         st.info("No soil samples are saved for this area yet. Add a sample to enable recommendations.")
-    if st.button("Refresh area weather"):
+    if st.button("Fetch Weather Data"):
         try:
             today=date.today()
             records=fetch_daily_weather(float(area["latitude"]),float(area["longitude"]),today-timedelta(days=MODEL_RAINFALL_DAYS),today)
@@ -420,9 +420,9 @@ if area:
             st.session_state.pop("area_recommendation_result", None)
             st.session_state.pop("area_recommendation_zone_id", None)
             st.success(f"Saved {len(records)} weather days.")
-        except Exception as exc: st.error(f"Weather refresh failed: {exc}")
+        except Exception as exc: st.error(f"Weather fetch failed: {exc}")
     weather=get_model_weather(area["zone_id"])
-    st.caption(f"Weather period: {weather['days']} days" if weather else "Weather unavailable; refresh it before recommending.")
+    st.caption(f"Weather period: {weather['days']} days" if weather else "Weather unavailable; fetch it before recommending.")
     if not area["is_verified"]: st.warning("This area must be verified before recommendations are enabled.")
 
 if soil and weather:
@@ -502,7 +502,7 @@ if recommend_clicked or (area and st.session_state.get("area_recommendation_zone
     elif not soil:
         st.warning("Add at least one soil sample for this area.")
     elif not weather:
-        st.warning("Refresh weather and save a complete 30-day period for this area.")
+        st.warning("Fetch weather data and save a complete 30-day period for this area.")
     elif not area["is_verified"]:
         st.warning("Only verified farming areas can receive recommendations.")
     else:
